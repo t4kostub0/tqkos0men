@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My ToDo List</title>
+
+<style>
+/* =========================
+   ページ全体
+========================= */
+
+body {
+  font-family: "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+  background-color: #07152e;
+  background-image:
+    radial-gradient(circle at 80% 18%, #fff4b0 0px, #f5d878 18px, rgba(245,216,120,0.3) 35px, transparent 65px),
+    radial-gradient(circle at 15% 15%, #fff5c4 2px, transparent 4px),
+    radial-gradient(circle at 35% 12%, #fff5c4 3px, transparent 5px),
+    radial-gradient(circle at 60% 35%, #fff5c4 2px, transparent 4px),
+    radial-gradient(circle at 90% 45%, #fff5c4 3px, transparent 5px),
+    radial-gradient(circle at 25% 55%, #fff5c4 2px, transparent 4px),
+    radial-gradient(circle at 70% 70%, #fff5c4 2px, transparent 4px),
+    radial-gradient(circle at 45% 80%, #fff5c4 3px, transparent 5px),
+    repeating-radial-gradient(ellipse at 30% 25%, transparent 0px, transparent 35px, rgba(80,140,220,0.25) 38px, rgba(120,170,230,0.35) 43px, transparent 48px, transparent 75px),
+    linear-gradient(135deg, #06132b, #102d5a, #152d58, #07152e);
+
+  background-attachment: fixed;
+  background-size: cover;
+  color: white;
+  margin: 0;
+  padding: 20px;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.container {
+  max-width: 480px;
+  margin: 0 auto;
+  padding-bottom: 620px;
+}
+
+h1 {
+  text-align: center;
+  color: #fff4b0;
+  text-shadow: 0 0 10px #f5d878;
+}
+
+button {
+  padding: 10px 15px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  min-height: 40px;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #ffd966;
+  outline-offset: 2px;
+}
+
+/* =========================
+   ToDo入力欄
+========================= */
+
+.input-area {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+#todo-input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+#add-button {
+  background-color: #315f9c;
+  color: white;
+}
+
+/* =========================
+   ToDo一覧
+========================= */
+
+#todo-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  color: #333;
+  overflow-wrap: anywhere;
+}
+
+.todo-item:nth-child(6n + 1) { background-color: #ffcccc; }
+.todo-item:nth-child(6n + 2) { background-color: #ffe0b3; }
+.todo-item:nth-child(6n + 3) { background-color: #ffffb3; }
+.todo-item:nth-child(6n + 4) { background-color: #ccffcc; }
+.todo-item:nth-child(6n + 5) { background-color: #cce5ff; }
+.todo-item:nth-child(6n + 6) { background-color: #e6ccff; }
+
+.todo-item input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.text-area {
+  flex: 1;
+  min-width: 0;
+}
+
+.todo-text {
+  display: block;
+  font-size: 16px;
+}
+
+.completed .todo-text {
+  text-decoration: line-through;
+  color: #777;
+}
+
+.deadline-area {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.deadline-area label {
+  font-size: 12px;
+  color: #444;
+}
+
+.deadline-input {
+  padding: 5px;
+  border: 1px solid #999;
+  border-radius: 5px;
+  font-size: 13px;
+  background-color: white;
+  color: #333;
+  max-width: 155px;
+}
+
+.delete-button {
+  background-color: #b83232;
+  color: white;
+  flex-shrink: 0;
+}
+
+/* =========================
+   件数・メッセージ
+========================= */
+
+#todo-count {
+  text-align: center;
+  font-size: 14px;
+  margin-top: 15px;
+}
+
+#empty-message {
+  text-align: center;
+  color: white;
+}
+
+#complete-message {
+  display: none;
+  text-align: center;
+  color: #fff4b0;
+  font-size: 20px;
+  font-weight: bold;
+  text-shadow: 0 0 10px #f5d878;
+  margin-top: 25px;
+}
+
+/* =========================
+   カレンダー
+========================= */
+
+.calendar-area {
+  position: fixed;
+  left: 15px;
+  bottom: 300px;
+  width: 270px;
+  padding: 15px;
+  background-color: rgba(255,255,255,0.97);
+  color: #333;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px rgba(0,0,0,0.4);
+  z-index: 10;
+  box-sizing: border-box;
+}
+
+.calendar-title {
+  text-align: center;
+  color: #18345c;
+  font-size: 17px;
+  margin: 0 0 12px;
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+#calendar-month {
+  font-size: 17px;
+  font-weight: bold;
+  color: #18345c;
+}
+
+.month-button {
+  background-color: #315f9c;
+  color: white;
+  width: 36px;
+  min-height: 34px;
+  padding: 4px;
+  font-size: 17px;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.calendar-weekday {
+  text-align: center;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 5px 0;
+  color: #333;
+}
+
+.calendar-weekday:first-child { color: #d93636; }
+.calendar-weekday:last-child { color: #315f9c; }
+
+.calendar-day {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  padding: 0;
+  border-radius: 6px;
+  background-color: #eee;
+  color: #333;
+  font-size: 12px;
+  border: 1px solid transparent;
+}
+
+.calendar-day.empty {
+  background-color: transparent;
+}
+
+.calendar-day.today {
+  background-color: #e53935;
+  color: white;
+  font-weight: bold;
+  border: 2px solid #b71c1c;
+}
+
+.calendar-day.has-event {
+  font-weight: bold;
+  border: 1px solid #555;
+}
+
+.today-event-mark {
+  position: absolute;
+  bottom: 2px;
+  width: 15px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    #ff7777, #ffb347, #ffff66,
+    #77dd77, #77bbff, #cc99ff
+  );
+}
+
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 10px;
+  color: #444;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legend-color {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.today-color { background-color: #e53935; }
+
+.event-color {
+  background: linear-gradient(
+    to right,
+    #ffcccc, #ffe0b3, #ffffb3,
+    #ccffcc, #cce5ff, #e6ccff
+  );
+}
+
+.calendar-event-list {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #ddd;
+  font-size: 11px;
+  color: #333;
+  max-height: 80px;
+  overflow-y: auto;
+}
+
+.calendar-event {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+
+.event-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* =========================
+   複数タイマー
+========================= */
+
+.timer-area {
+  position: fixed;
+  left: 15px;
+  bottom: 15px;
+  width: 270px;
+  max-height: 265px;
+  overflow-y: auto;
+  padding: 12px;
+  background-color: rgba(255,255,255,0.97);
+  color: #333;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px rgba(0,0,0,0.4);
+  z-index: 11;
+  box-sizing: border-box;
+}
+
+.timer-title {
+  text-align: center;
+  color: #18345c;
+  font-size: 17px;
+  margin: 0 0 10px;
+}
+
+.timer-create {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.timer-create input {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid #aaa;
+  border-radius: 5px;
+  font-size: 13px;
+}
+
+#timer-name {
+  width: 100%;
+}
+
+#timer-minutes,
+#timer-seconds {
+  flex: 1;
+}
+
+#add-timer {
+  background-color: #315f9c;
+  color: white;
+  width: 100%;
+}
+
+.timer-card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 8px;
+  margin-bottom: 8px;
+  background-color: #f5f7fb;
+}
+
+.timer-card h3 {
+  margin: 0 0 5px;
+  font-size: 13px;
+  color: #18345c;
+  overflow-wrap: anywhere;
+}
+
+.timer-display {
+  font-size: 25px;
+  font-weight: bold;
+  text-align: center;
+  color: #18345c;
+  margin: 5px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-finished {
+  color: #d93636;
+}
+
+.timer-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.timer-buttons button {
+  flex: 1;
+  padding: 6px;
+  min-height: 34px;
+  font-size: 12px;
+}
+
+.timer-start {
+  background-color: #31945a;
+  color: white;
+}
+
+.timer-pause {
+  background-color: #e4a52e;
+  color: white;
+}
+
+.timer-reset {
+  background-color: #315f9c;
+  color: white;
+}
+
+.timer-delete {
+  background-color: #b83232;
+  color: white;
+}
+
+.timer-status {
+  text-align: center;
+  font-size: 11px;
+  color: #555;
+  margin: 4px 0;
+}
+
+#no-timers {
+  font-size: 12px;
+  text-align: center;
+  color: #666;
+}
+
+/* スマートフォン向け */
+
+@media (max-width: 500px) {
+  .calendar-area,
+  .timer-area {
+    position: static;
+    width: 100%;
+    max-width: 320px;
+    margin: 20px auto 0;
+    max-height: none;
+  }
+
+  .container {
+    padding-bottom: 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+  <h1>★ My ToDo List ★</h1>
+
+  <div class="input-area">
+    <input
+      type="text"
+      id="todo-input"
+      placeholder="やることを入力"
+      aria-label="やることを入力"
+    >
+    <button id="add-button">追加</button>
+  </div>
+
+  <ul id="todo-list"></ul>
+
+  <p id="todo-count"></p>
+  <p id="empty-message">まだToDoはありません。</p>
+
+  <p id="complete-message" role="status" aria-live="polite">
+    ★ お疲れさまでした！ ★
+  </p>
+
+</main>
+
+
+<!-- =========================
+     カレンダー
+========================= -->
+
+<section class="calendar-area">
+
+  <h2 class="calendar-title">📅 予定カレンダー</h2>
+
+  <div class="calendar-header">
+    <button id="prev-month" class="month-button">◀</button>
+    <span id="calendar-month"></span>
+    <button id="next-month" class="month-button">▶</button>
+  </div>
+
+  <div class="calendar-grid" id="calendar-grid"></div>
+
+  <div class="calendar-legend">
+    <div class="legend-item">
+      <span class="legend-color today-color"></span>
+      今日
+    </div>
+    <div class="legend-item">
+      <span class="legend-color event-color"></span>
+      予定あり
+    </div>
+  </div>
+
+  <div id="calendar-event-list" class="calendar-event-list">
+    予定はありません。
+  </div>
+
+</section>
+
+
+<!-- =========================
+     複数タイマー
+========================= -->
+
+<section class="timer-area">
+
+  <h2 class="timer-title">⏱ タイマー</h2>
+
+  <div class="timer-create">
+
+    <input
+      type="text"
+      id="timer-name"
+      placeholder="タイマーの名前（例：英語）"
+      aria-label="タイマーの名前"
+    >
+
+    <input
+      type="number"
+      id="timer-minutes"
+      placeholder="分"
+      min="0"
+      max="999"
+      value="5"
+      aria-label="分"
+    >
+
+    <input
+      type="number"
+      id="timer-seconds"
+      placeholder="秒"
+      min="0"
+      max="59"
+      value="0"
+      aria-label="秒"
+    >
+
+    <button id="add-timer">＋ タイマーを追加</button>
+
+  </div>
+
+  <p id="no-timers">タイマーはまだありません。</p>
+
+  <div id="timer-list"></div>
+
+</section>
+
+
+<script>
+/* =========================
+   共通の準備
+========================= */
+
+const todoInput = document.getElementById("todo-input");
+const addButton = document.getElementById("add-button");
+const todoList = document.getElementById("todo-list");
+const todoCount = document.getElementById("todo-count");
+const emptyMessage = document.getElementById("empty-message");
+const completeMessage = document.getElementById("complete-message");
+
+const calendarGrid = document.getElementById("calendar-grid");
+const calendarMonth = document.getElementById("calendar-month");
+const calendarEventList = document.getElementById("calendar-event-list");
+
+let todos = [];
+
+const rainbowColors = [
+  "#ffcccc",
+  "#ffe0b3",
+  "#ffffb3",
+  "#ccffcc",
+  "#cce5ff",
+  "#e6ccff"
+];
+
+function getTodoColor(index) {
+  return rainbowColors[index % rainbowColors.length];
+}
+
+
+/* =========================
+   日付の処理
+========================= */
+
+const today = new Date();
+
+let displayYear = today.getFullYear();
+let displayMonth = today.getMonth();
+
+function makeDateString(year, month, day) {
+  return (
+    year + "-" +
+    String(month + 1).padStart(2, "0") + "-" +
+    String(day).padStart(2, "0")
+  );
+}
+
+const todayString = makeDateString(
+  today.getFullYear(),
+  today.getMonth(),
+  today.getDate()
+);
+
+
+/* =========================
+   ToDoの保存・読み込み
+========================= */
+
+function loadTodos() {
+  try {
+    const saved = localStorage.getItem("myTodos");
+
+    if (saved) {
+      const loaded = JSON.parse(saved);
+
+      if (Array.isArray(loaded)) {
+        todos = loaded
+          .filter(function(todo) {
+            return todo &&
+              typeof todo.text === "string" &&
+              typeof todo.completed === "boolean";
+          })
+          .map(function(todo) {
+            return {
+              text: todo.text,
+              completed: todo.completed,
+              dueDate: typeof todo.dueDate === "string"
+                ? todo.dueDate
+                : ""
+            };
+          });
+      }
+    }
+  } catch (error) {
+    todos = [];
+  }
+}
+
+function saveTodos() {
+  try {
+    localStorage.setItem("myTodos", JSON.stringify(todos));
+  } catch (error) {
+    console.log("ToDoを保存できませんでした。");
+  }
+}
+
+
+/* =========================
+   ToDoの表示
+========================= */
+
+function showTodos() {
+  todoList.innerHTML = "";
+
+  let remaining = 0;
+
+  todos.forEach(function(todo, index) {
+
+    const li = document.createElement("li");
+    li.className = "todo-item";
+
+    if (todo.completed) {
+      li.classList.add("completed");
+    } else {
+      remaining++;
+    }
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = todo.completed;
+    checkbox.setAttribute("aria-label", todo.text + "を完了にする");
+
+    checkbox.addEventListener("change", function() {
+      todos[index].completed = checkbox.checked;
+      saveTodos();
+      showTodos();
+    });
+
+    const textArea = document.createElement("div");
+    textArea.className = "text-area";
+
+    const span = document.createElement("span");
+    span.className = "todo-text";
+    span.textContent = todo.text;
+
+    const deadlineArea = document.createElement("div");
+    deadlineArea.className = "deadline-area";
+
+    const label = document.createElement("label");
+    label.textContent = "📅 期限：";
+
+    const dateInput = document.createElement("input");
+    dateInput.type = "date";
+    dateInput.className = "deadline-input";
+    dateInput.value = todo.dueDate || "";
+    dateInput.setAttribute("aria-label", todo.text + "の期限");
+
+    dateInput.addEventListener("change", function() {
+      todos[index].dueDate = dateInput.value;
+      saveTodos();
+      showTodos();
+    });
+
+    deadlineArea.appendChild(label);
+    deadlineArea.appendChild(dateInput);
+
+    textArea.appendChild(span);
+    textArea.appendChild(deadlineArea);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "削除";
+    deleteButton.className = "delete-button";
+
+    deleteButton.addEventListener("click", function() {
+      todos.splice(index, 1);
+      saveTodos();
+      showTodos();
+    });
+
+    li.appendChild(checkbox);
+    li.appendChild(textArea);
+    li.appendChild(deleteButton);
+
+    todoList.appendChild(li);
+  });
+
+  if (todos.length === 0) {
+    todoCount.textContent = "";
+    emptyMessage.style.display = "block";
+    completeMessage.style.display = "none";
+  } else {
+    emptyMessage.style.display = "none";
+
+    todoCount.textContent =
+      "残り " + remaining + " 件 / 全 " + todos.length + " 件";
+
+    completeMessage.style.display =
+      remaining === 0 ? "block" : "none";
+  }
+
+  showCalendar();
+}
+
+
+/* =========================
+   ToDoの追加
+========================= */
+
+function addTodo() {
+  const text = todoInput.value.trim();
+
+  if (text === "") {
+    return;
+  }
+
+  todos.push({
+    text: text,
+    completed: false,
+    dueDate: ""
+  });
+
+  saveTodos();
+  showTodos();
+
+  todoInput.value = "";
+  todoInput.focus();
+}
+
+addButton.addEventListener("click", addTodo);
+
+todoInput.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") {
+    addTodo();
+  }
+});
+
+
+/* =========================
+   カレンダーの表示
+========================= */
+
+function showCalendar() {
+
+  calendarGrid.innerHTML = "";
+
+  calendarMonth.textContent =
+    displayYear + "年 " + (displayMonth + 1) + "月";
+
+  const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+
+  weekdays.forEach(function(day) {
+    const weekday = document.createElement("div");
+    weekday.className = "calendar-weekday";
+    weekday.textContent = day;
+    calendarGrid.appendChild(weekday);
+  });
+
+  const firstDay = new Date(displayYear, displayMonth, 1).getDay();
+
+  const daysInMonth = new Date(
+    displayYear,
+    displayMonth + 1,
+    0
+  ).getDate();
+
+  for (let i = 0; i < firstDay; i++) {
+    const empty = document.createElement("div");
+    empty.className = "calendar-day empty";
+    calendarGrid.appendChild(empty);
+  }
+
+  const eventMap = {};
+
+  todos.forEach(function(todo, index) {
+    if (todo.dueDate) {
+      if (!eventMap[todo.dueDate]) {
+        eventMap[todo.dueDate] = [];
+      }
+
+      eventMap[todo.dueDate].push({
+        text: todo.text,
+        color: getTodoColor(index)
+      });
+    }
+  });
+
+  for (let day = 1; day <= daysInMonth; day++) {
+
+    const dateString = makeDateString(
+      displayYear,
+      displayMonth,
+      day
+    );
+
+    const dayButton = document.createElement("div");
+    dayButton.className = "calendar-day";
+    dayButton.textContent = day;
+
+    const events = eventMap[dateString];
+
+    if (dateString === todayString) {
+      dayButton.classList.add("today");
+    }
+
+    if (events && events.length > 0) {
+      dayButton.classList.add("has-event");
+
+      if (dateString !== todayString) {
+
+        const colors = events.map(function(event) {
+          return event.color;
+        });
+
+        const colorParts = colors.map(function(color, index) {
+          const start = index * 100 / colors.length;
+          const end = (index + 1) * 100 / colors.length;
+
+          return color + " " + start + "% " + end + "%";
+        });
+
+        dayButton.style.background =
+          "linear-gradient(135deg, " +
+          colorParts.join(", ") +
+          ")";
+
+      } else {
+        const mark = document.createElement("span");
+        mark.className = "today-event-mark";
+        dayButton.appendChild(mark);
+      }
+
+      dayButton.title = events.map(function(event) {
+        return event.text;
+      }).join(" / ");
+    }
+
+    calendarGrid.appendChild(dayButton);
+  }
+
+  showCalendarEvents();
+}
+
+
+/* =========================
+   カレンダーの予定一覧
+========================= */
+
+function showCalendarEvents() {
+
+  calendarEventList.innerHTML = "";
+
+  const monthPrefix =
+    displayYear + "-" +
+    String(displayMonth + 1).padStart(2, "0");
+
+  let found = false;
+
+  todos.forEach(function(todo, index) {
+
+    if (todo.dueDate && todo.dueDate.startsWith(monthPrefix)) {
+
+      found = true;
+
+      const event = document.createElement("div");
+      event.className = "calendar-event";
+
+      const dot = document.createElement("span");
+      dot.className = "event-dot";
+      dot.style.backgroundColor = getTodoColor(index);
+
+      const text = document.createElement("span");
+      text.textContent =
+        Number(todo.dueDate.split("-")[2]) +
+        "日：" + todo.text;
+
+      event.appendChild(dot);
+      event.appendChild(text);
+
+      calendarEventList.appendChild(event);
+    }
+  });
+
+  if (!found) {
+    calendarEventList.textContent = "この月の予定はありません。";
+  }
+}
+
+
+/* =========================
+   カレンダーの月切り替え
+========================= */
+
+document.getElementById("prev-month").addEventListener("click", function() {
+  displayMonth--;
+
+  if (displayMonth < 0) {
+    displayMonth = 11;
+    displayYear--;
+  }
+
+  showCalendar();
+});
+
+document.getElementById("next-month").addEventListener("click", function() {
+  displayMonth++;
+
+  if (displayMonth > 11) {
+    displayMonth = 0;
+    displayYear++;
+  }
+
+  showCalendar();
+});
+
+
+/* =========================
+   タイマーの準備
+========================= */
+
+const timerNameInput = document.getElementById("timer-name");
+const timerMinutesInput = document.getElementById("timer-minutes");
+const timerSecondsInput = document.getElementById("timer-seconds");
+const addTimerButton = document.getElementById("add-timer");
+const timerList = document.getElementById("timer-list");
+const noTimersMessage = document.getElementById("no-timers");
+
+let timers = [];
+let nextTimerId = 1;
+
+
+/* =========================
+   タイマーの保存
+========================= */
+
+function saveTimers() {
+  try {
+    // 実行中のタイマーも、保存時には一時停止状態として保存する
+    const savedTimers = timers.map(function(timer) {
+      return {
+        id: timer.id,
+        name: timer.name,
+        duration: timer.duration,
+        remaining: getRemaining(timer),
+        running: false
+      };
+    });
+
+    localStorage.setItem("myTimers", JSON.stringify(savedTimers));
+
+  } catch (error) {
+    console.log("タイマーを保存できませんでした。");
+  }
+}
+
+
+/* =========================
+   タイマーの読み込み
+========================= */
+
+function loadTimers() {
+  try {
+    const saved = localStorage.getItem("myTimers");
+
+    if (saved) {
+      const loaded = JSON.parse(saved);
+
+      if (Array.isArray(loaded)) {
+        timers = loaded
+          .filter(function(timer) {
+            return timer &&
+              typeof timer.id === "number" &&
+              typeof timer.name === "string" &&
+              Number.isFinite(timer.duration) &&
+              Number.isFinite(timer.remaining);
+          })
+          .map(function(timer) {
+            return {
+              id: timer.id,
+              name: timer.name,
+              duration: Math.max(0, timer.duration),
+              remaining: Math.max(0, timer.remaining),
+              running: false,
+              endAt: null
+            };
+          });
+
+        nextTimerId = timers.reduce(function(maxId, timer) {
+          return Math.max(maxId, timer.id);
+        }, 0) + 1;
+      }
+    }
+  } catch (error) {
+    timers = [];
+  }
+}
+
+
+/* =========================
+   残り時間の計算
+========================= */
+
+function getRemaining(timer) {
+  if (timer.running && timer.endAt !== null) {
+    return Math.max(
+      0,
+      Math.ceil((timer.endAt - Date.now()) / 1000)
+    );
+  }
+
+  return timer.remaining;
+}
+
+
+/* =========================
+   時間の表示形式
+========================= */
+
+function formatTime(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+
+  return (
+    String(minutes).padStart(2, "0") +
+    ":" +
+    String(remainingSeconds).padStart(2, "0")
+  );
+}
+
+
+/* =========================
+   タイマーの追加
+========================= */
+
+function addTimer() {
+
+  const name = timerNameInput.value.trim() || "タイマー";
+
+  const minutes = Number(timerMinutesInput.value);
+  const seconds = Number(timerSecondsInput.value);
+
+  if (
+    timerMinutesInput.value === "" ||
+    timerSecondsInput.value === "" ||
+    !Number.isInteger(minutes) ||
+    !Number.isInteger(seconds) ||
+    minutes < 0 ||
+    minutes > 999 ||
+    seconds < 0 ||
+    seconds > 59
+  ) {
+    alert("分は0〜999、秒は0〜59の整数で入力してください。");
+    return;
+  }
+
+  const totalSeconds = minutes * 60 + seconds;
+
+  if (totalSeconds <= 0) {
+    alert("1秒以上の時間を設定してください。");
+    return;
+  }
+
+  timers.push({
+    id: nextTimerId++,
+    name: name,
+    duration: totalSeconds,
+    remaining: totalSeconds,
+    running: false,
+    endAt: null
+  });
+
+  timerNameInput.value = "";
+  saveTimers();
+  showTimers();
+}
+
+addTimerButton.addEventListener("click", addTimer);
+
+
+/* =========================
+   タイマーのスタート
+========================= */
+
+function startTimer(id) {
+
+  const timer = timers.find(function(item) {
+    return item.id === id;
+  });
+
+  if (!timer || timer.running || timer.remaining <= 0) {
+    return;
+  }
+
+  timer.running = true;
+  timer.endAt = Date.now() + timer.remaining * 1000;
+
+  saveTimers();
+  showTimers();
+}
+
+
+/* =========================
+   タイマーの一時停止
+========================= */
+
+function pauseTimer(id) {
+
+  const timer = timers.find(function(item) {
+    return item.id === id;
+  });
+
+  if (!timer || !timer.running) {
+    return;
+  }
+
+  timer.remaining = getRemaining(timer);
+  timer.running = false;
+  timer.endAt = null;
+
+  saveTimers();
+  showTimers();
+}
+
+
+/* =========================
+   タイマーのリセット
+========================= */
+
+function resetTimer(id) {
+
+  const timer = timers.find(function(item) {
+    return item.id === id;
+  });
+
+  if (!timer) {
+    return;
+  }
+
+  timer.running = false;
+  timer.remaining = timer.duration;
+  timer.endAt = null;
+
+  saveTimers();
+  showTimers();
+}
+
+
+/* =========================
+   タイマーの削除
+========================= */
+
+function deleteTimer(id) {
+
+  const index = timers.findIndex(function(item) {
+    return item.id === id;
+  });
+
+  if (index === -1) {
+    return;
+  }
+
+  timers.splice(index, 1);
+
+  saveTimers();
+  showTimers();
+}
+
+
+/* =========================
+   タイマー一覧の表示
+========================= */
+
+function showTimers() {
+
+  timerList.innerHTML = "";
+
+  noTimersMessage.style.display =
+    timers.length === 0 ? "block" : "none";
+
+  timers.forEach(function(timer) {
+
+    const card = document.createElement("div");
+    card.className = "timer-card";
+
+    const title = document.createElement("h3");
+    title.textContent = timer.name;
+
+    const display = document.createElement("div");
+    display.className = "timer-display";
+
+    const remaining = getRemaining(timer);
+    display.textContent = formatTime(remaining);
+
+    if (remaining === 0) {
+      display.classList.add("timer-finished");
+    }
+
+    const status = document.createElement("p");
+    status.className = "timer-status";
+
+    if (remaining === 0) {
+      status.textContent = "時間終了！";
+    } else if (timer.running) {
+      status.textContent = "計測中";
+    } else {
+      status.textContent = "一時停止中";
+    }
+
+    const buttons = document.createElement("div");
+    buttons.className = "timer-buttons";
+
+    const startButton = document.createElement("button");
+    startButton.textContent = "スタート";
+    startButton.className = "timer-start";
+    startButton.disabled = timer.running || remaining === 0;
+
+    startButton.addEventListener("click", function() {
+      startTimer(timer.id);
+    });
+
+    const pauseButton = document.createElement("button");
+    pauseButton.textContent = "停止";
+    pauseButton.className = "timer-pause";
+    pauseButton.disabled = !timer.running;
+
+    pauseButton.addEventListener("click", function() {
+      pauseTimer(timer.id);
+    });
+
+    const resetButton = document.createElement("button");
+    resetButton.textContent = "リセット";
+    resetButton.className = "timer-reset";
+
+    resetButton.addEventListener("click", function() {
+      resetTimer(timer.id);
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "削除";
+    deleteButton.className = "timer-delete";
+
+    deleteButton.addEventListener("click", function() {
+      deleteTimer(timer.id);
+    });
+
+    buttons.appendChild(startButton);
+    buttons.appendChild(pauseButton);
+    buttons.appendChild(resetButton);
+    buttons.appendChild(deleteButton);
+
+    card.appendChild(title);
+    card.appendChild(display);
+    card.appendChild(status);
+    card.appendChild(buttons);
+
+    timerList.appendChild(card);
+  });
+}
+
+
+/* =========================
+   タイマーを定期的に更新
+========================= */
+
+// 複数のタイマーをまとめて確認する
+setInterval(function() {
+
+  let changed = false;
+
+  timers.forEach(function(timer) {
+
+    if (timer.running && getRemaining(timer) <= 0) {
+      timer.remaining = 0;
+      timer.running = false;
+      timer.endAt = null;
+      changed = true;
+    }
+  });
+
+  if (changed) {
+    saveTimers();
+  }
+
+  // 画面上の残り時間を更新
+  showTimers();
+
+}, 250);
+
+
+/* =========================
+   最初の読み込み
+========================= */
+
+loadTodos();
+showTodos();
+
+loadTimers();
+showTimers();
+
+</script>
+
+</body>
+</html>
